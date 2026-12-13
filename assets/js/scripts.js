@@ -12,6 +12,7 @@
       const PRESENTATION_URL = "https://docs.google.com/presentation/d/e/2PACX-1vQsMPCfBPGQ8G6xCDVz2CLBaSPVqk5-ePFVFGg0L9pN63eiLNNohDlYSABdfNUZ4UEcJbvQt8b8IAmc/pubembed";
       const PINWHEEL_IMAGE = "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Google_Photos_icon_%282013%E2%80%932015%29.svg/960px-Google_Photos_icon_%282013%E2%80%932015%29.svg.png";
       const NEWTAB_URL = "assets/newtab.html";
+      const SEARCH_URL = "assets/search.html";
       const KEYS = {
         bookmarks: "klar.bookmarks.v1",
         shortcuts: "klar.shortcuts.v1",
@@ -375,21 +376,27 @@
         pageHost.append(frame);
       }
 
-      // Only the local new-tab iframe may ask the browser to navigate or open shortcut editing.
+      // Only Klar's own New Tab and Search iframes may request browser navigation.
       window.addEventListener("message", event => {
         const frame = pageHost.querySelector("iframe");
         if (
           event.origin !== window.location.origin ||
           !frame ||
-          event.source !== frame.contentWindow ||
-          frame.getAttribute("src") !== NEWTAB_URL
+          event.source !== frame.contentWindow
         ) return;
 
+        let framePath = "";
+        try { framePath = new URL(frame.src, window.location.href).pathname; } catch {}
+        const isKlarPage =
+          framePath.endsWith("/assets/newtab.html") ||
+          framePath.endsWith("/assets/search.html");
+        if (!isKlarPage) return;
+
         const message = event.data;
-        if (!message || message.source !== "klar-newtab") return;
+        if (!message || !["klar-newtab", "klar-search"].includes(message.source)) return;
         if (message.type === "navigate" && typeof message.value === "string") {
           navigate(message.value);
-        } else if (message.type === "open-shortcuts") {
+        } else if (message.type === "open-shortcuts" && message.source === "klar-newtab") {
           openShortcutDialog();
         }
       });
