@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18202b">
+  <style>
+    :root {
+      color-scheme: dark;
+      --glass: rgba(24, 31, 42, .62);
+      --glass-strong: rgba(18, 25, 36, .82);
+      --glass-light: rgba(255, 255, 255, .10);
+      --line: rgba(255, 255, 255, .16);
+      --text: #f6f7fb;
+      --muted: rgba(246, 247, 251, .72);
+      --accent: #b9d8ff;
+      --shadow: 0 12px 36px rgba(0, 0, 0, .22);
+      --wallpaper: url("https://wallpapercave.com/wp/wp2038196.jpg");
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      color: var(--text);
+      background: #18202b var(--wallpaper) center / cover fixed no-repeat;
+      overflow: hidden;
+    }
+    button, input { font: inherit; }
+    button {
+      color: inherit;
+      border: 1px solid var(--line);
+      background: var(--glass-light);
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    button:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255,255,255,.3); }
+    button:active { transform: scale(.97); }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    input {
+      color: var(--text);
+      background: rgba(0, 0, 0, .22);
+      border: 1px solid var(--line);
+    }
+    input::placeholder { color: rgba(255,255,255,.62); }
+    a { color: #d5e8ff; }
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+    }
+    .app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(8,13,21,.22), rgba(8,13,21,.08));
+    }
+
+    /* Tabs and address bar */
+    .top-chrome { flex: 0 0 auto; padding: 10px 12px 9px; }
+    .tab-row { display: flex; align-items: center; gap: 8px; min-height: 38px; }
+    .tabs {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .tab {
+      min-width: 120px;
+      max-width: 220px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 9px 0 12px;
+      border-radius: 12px 12px 7px 7px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tab.active {
+      color: var(--text);
+      background: rgba(255,255,255,.19);
+      border-color: var(--line);
+      box-shadow: 0 3px 12px rgba(0,0,0,.12);
+    }
+    .tab-title {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+    .tab-close {
+      width: 23px;
+      height: 23px;
+      flex: 0 0 23px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .tab-close:disabled { opacity: .25; cursor: default; }
+    .new-tab-button {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 11px;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .address-row { display: flex; gap: 8px; margin-top: 8px; }
+    .address-wrap {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      box-shadow: 0 5px 18px rgba(0,0,0,.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .address-wrap input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      padding: 0 15px;
+      background: transparent;
+      font-size: 14px;
+    }
+    .address-wrap input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--accent); }
+    .star-button {
+      height: 100%;
+      width: 48px;
+      flex: 0 0 48px;
+      border: 0;
+      border-left: 1px solid var(--line);
+      border-radius: 0;
+      background: rgba(255,255,255,.06);
+      font-size: 20px;
+    }
+    .star-button.bookmarked { color: #ffdc78; }
+
+    /* Main layout and sidebar */
+    .workspace { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 0 12px 12px; }
+    .sidebar {
+      width: 54px;
+      flex: 0 0 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 9px 5px;
+      border-radius: 17px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .clock {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .03em;
+      padding: 6px 0 12px;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .bookmark-list {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .bookmark-list::-webkit-scrollbar { display: none; }
+    .side-button, .bookmark-button {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      padding: 0;
+      font-size: 18px;
+      text-decoration: none;
+    }
+    .bookmark-button img { width: 19px; height: 19px; object-fit: contain; border-radius: 4px; }
+    .sidebar-bottom { display: flex; flex-direction: column; gap: 7px; align-items: center; padding-top: 9px; }
+    .sidebar-bottom .side-button { font-size: 20px; }
+    .main-view {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(14,20,30,.15);
+      box-shadow: var(--shadow);
+    }
+    .page-host { position: absolute; inset: 0; overflow: auto; }
+    .browser-frame {
+      position: absolute;
+      inset: 0 0 30px;
+      width: 100%;
+      height: calc(100% - 30px);
+      border: 0;
+      background: #fff;
+    }
+    .frame-status {
+      position: absolute;
+      z-index: 2;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 10px;
+      color: var(--muted);
+      background: rgba(15,21,31,.76);
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      backdrop-filter: blur(12px);
+    }
+    .frame-status button {
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+    .loading-overlay {
+      position: absolute;
+      z-index: 3;
+      inset: 0 0 30px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background: rgba(12,18,27,.72);
+      backdrop-filter: blur(14px);
+    }
+    .loading-card { max-width: 440px; padding: 24px; border-radius: 18px; }
+    .loading-card p { color: var(--muted); line-height: 1.5; }
+    .spinner {
+      width: 28px; height: 28px; margin: 0 auto 12px;
+      border: 3px solid rgba(255,255,255,.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    [hidden] { display: none !important; }
+
+    /* New-tab page */
+    .newtab-page {
+      position: relative;
+      min-height: 100%;
+      padding: clamp(22px, 7vh, 70px) 24px 65px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(11,17,27,.06), rgba(11,17,27,.24));
+    }
+    .newtab-actions { position: absolute; top: 16px; right: 17px; display: flex; gap: 8px; }
+    .round-action {
+      width: 39px; height: 39px; border-radius: 13px;
+      display: grid; place-items: center; padding: 0; font-size: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+    }
+    .newtab-search {
+      width: min(680px, 100%);
+      height: 54px;
+      display: flex;
+      overflow: hidden;
+      border-radius: 18px;
+      background: rgba(17,24,35,.68);
+      border: 1px solid rgba(255,255,255,.24);
+      box-shadow: 0 14px 40px rgba(0,0,0,.24);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .newtab-search input {
+      flex: 1; min-width: 0; border: 0; outline: 0;
+      padding: 0 19px; background: transparent; font-size: 16px;
+    }
+    .newtab-search input:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+    .newtab-search button { width: 57px; border: 0; border-left: 1px solid var(--line); background: rgba(255,255,255,.08); font-size: 19px; }
+    .shortcut-grid {
+      width: min(750px, 100%);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(72px, 1fr));
+      gap: 16px 14px;
+      margin-top: clamp(36px, 7vh, 65px);
+    }
+    .shortcut {
+      min-width: 0;
+      min-height: 98px;
+      padding: 13px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border-radius: 17px;
+      background: rgba(20,27,38,.48);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 8px 20px rgba(0,0,0,.10);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      cursor: pointer;
+    }
+    .shortcut:hover { background: rgba(255,255,255,.17); }
+    .shortcut-icon {
+      width: 32px; height: 32px;
+      display: grid; place-items: center;
+      font-size: 23px; border-radius: 9px;
+    }
+    .shortcut-icon img { max-width: 28px; max-height: 28px; border-radius: 6px; }
+    .shortcut-label {
+      width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-align: center; font-size: 12px; color: #fff;
+    }
+    .quote {
+      position: absolute;
+      bottom: 17px;
+      left: 15px;
+      right: 15px;
+      text-align: center;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 2px 10px rgba(0,0,0,.75);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .pinwheel {
+      position: absolute; right: 18px; bottom: 50px;
+      width: 44px; height: 44px; padding: 5px;
+      display: grid; place-items: center;
+      border-radius: 14px; background: var(--glass);
+      backdrop-filter: blur(14px);
+    }
+    .pinwheel img { width: 30px; height: 30px; object-fit: contain; }
+
+    /* Internal page styling */
+    .internal-page { min-height: 100%; padding: clamp(22px, 5vw, 48px); }
+    .panel {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 34px);
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .panel h1 { margin: 0 0 8px; font-size: clamp(23px, 4vw, 31px); }
+    .panel .intro { color: var(--muted); margin: 0 0 25px; line-height: 1.5; }
+    .setting-section { padding: 18px 0; border-top: 1px solid var(--line); }
+    .setting-section h2 { margin: 0 0 8px; font-size: 16px; }
+    .setting-section p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .control-button, .file-label {
+      padding: 9px 13px; border-radius: 11px; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .file-label { cursor: pointer; background: var(--glass-light); border: 1px solid var(--line); }
+    .file-label input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .bookmark-manage-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .manage-bookmark {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.07);
+    }
+    .manage-bookmark .bookmark-name { flex: 1; min-width: 0; }
+    .manage-bookmark strong, .manage-bookmark small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .manage-bookmark small { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .remove-bookmark { border-radius: 9px; padding: 6px 9px; }
+    .danger { border-color: rgba(255,130,130,.4); background: rgba(190,48,48,.22); }
+    .empty-note { color: var(--muted); font-size: 13px; }
+    .extensions-message {
+      margin: 12vh auto 0; width: min(700px, 100%); padding: 38px 24px;
+      text-align: center; font-size: clamp(21px, 4vw, 31px); font-weight: 650;
+      border-radius: 23px; background: var(--glass);
+      border: 1px solid var(--line); box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+    }
+    .presentation-frame { width: 100%; height: max(68vh, 480px); border: 0; border-radius: 15px; background: #fff; }
+    .presentation-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+
+    /* Shortcut editor */
+    dialog {
+      width: min(620px, calc(100% - 28px));
+      max-height: min(88vh, 760px);
+      color: var(--text);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(19,26,37,.96);
+      box-shadow: 0 24px 80px rgba(0,0,0,.45);
+    }
+    dialog::backdrop { background: rgba(4,8,14,.62); backdrop-filter: blur(6px); }
+    .dialog-inner { padding: 22px; overflow: auto; max-height: inherit; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .dialog-head h2 { margin: 0; font-size: 21px; }
+    .icon-button { width: 34px; height: 34px; border-radius: 10px; }
+    .shortcut-editor-list { display: flex; flex-direction: column; gap: 8px; margin: 18px 0; }
+    .shortcut-edit-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px; border-radius: 12px; background: rgba(255,255,255,.07);
+    }
+    .shortcut-edit-row .row-text { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; }
+    .shortcut-edit-row .row-text strong, .shortcut-edit-row .row-text span {
+      display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .shortcut-edit-row .row-text span { color: var(--muted); margin-top: 3px; font-size: 11px; }
+    .shortcut-edit-row button { padding: 6px 9px; border-radius: 9px; font-size: 12px; }
+    .shortcut-form { padding-top: 16px; border-top: 1px solid var(--line); }
+    .shortcut-form label { display: block; margin: 10px 0 5px; color: var(--muted); font-size: 12px; }
+    .shortcut-form input { width: 100%; padding: 10px 11px; border-radius: 10px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .toast {
+      position: fixed; z-index: 20; left: 50%; bottom: 22px;
+      transform: translate(-50%, 15px); opacity: 0; pointer-events: none;
+      padding: 10px 15px; border-radius: 12px;
+      background: rgba(17,24,35,.9); border: 1px solid var(--line);
+      box-shadow: var(--shadow); transition: opacity .2s, transform .2s;
+      font-size: 13px;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 640px) {
+      .top-chrome { padding: 7px 7px 8px; }
+      .workspace { gap: 7px; padding: 0 7px 7px; }
+      .sidebar { width: 46px; flex-basis: 46px; padding-left: 3px; padding-right: 3px; }
+      .side-button, .bookmark-button { width: 35px; height: 35px; flex-basis: 35px; }
+      .tab { min-width: 100px; }
+      .shortcut-grid { grid-template-columns: repeat(5, minmax(49px, 1fr)); gap: 9px 7px; margin-top: 38px; }
+      .shortcut { min-height: 82px; padding: 8px 4px; border-radius: 13px; }
+      .shortcut-label { font-size: 10px; }
+      .newtab-page { padding-left: 13px; padding-right: 13px; }
+      .quote { font-size: 11px; }
+      .pinwheel { right: 12px; bottom: 54px; width: 39px; height: 39px; }
+    }
+    @media (max-width: 390px) {
+      .clock { font-size: 10px; }
+      .shortcut-grid { gap: 7px 5px; }
+      .shortcut { min-height: 74px; }
+      .shortcut-icon { width: 27px; height: 27px; }
+    }
+  </style>
+  <title>Klar</title>
+</head>
+<body>
+  <div class="app">
+    <header class="top-chrome">
+      <div class="tab-row">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Browser tabs"></div>
+        <button class="new-tab-button" id="newTabButton" type="button" aria-label="Open new tab" title="New tab">+</button>
+      </div>
+      <div class="address-row">
+        <div class="address-wrap">
+          <input id="addressBar" type="text" aria-label="Address or search" autocomplete="off" spellcheck="false" placeholder="Search or enter address">
+          <button class="star-button" id="bookmarkToggle" type="button" aria-label="Bookmark this page" title="Bookmark this page">☆</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar glass" aria-label="Sidebar">
+        <div class="clock" id="clock" aria-label="Current time">--:--</div>
+        <div class="bookmark-list" id="bookmarkList" aria-label="Bookmarks"></div>
+        <div class="sidebar-bottom">
+          <button class="side-button" id="extensionsButton" type="button" aria-label="Extensions" title="Extensions">🧩</button>
+          <button class="side-button" id="chatroomsButton" type="button" aria-label="Chatrooms" title="klar://chatrooms">💬</button>
+          <button class="side-button" id="settingsButton" type="button" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+      </aside>
+
+      <main class="main-view" id="mainView" aria-label="Browsing area">
+        <div class="page-host" id="pageHost"></div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="shortcutDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="dialogTitle">Edit shortcuts</h2>
+        <button class="icon-button" id="closeDialog" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="shortcut-editor-list" id="shortcutEditorList"></div>
+      <form class="shortcut-form" id="shortcutForm">
+        <input id="editingShortcutIndex" type="hidden" value="">
+        <label for="shortcutLabel">Shortcut name</label>
+        <input id="shortcutLabel" maxlength="50" required placeholder="For example, Wikipedia">
+        <label for="shortcutUrl">Destination URL</label>
+        <input id="shortcutUrl" required placeholder="example.com">
+        <div class="dialog-actions">
+          <button class="control-button" id="cancelShortcutEdit" type="button">Clear form</button>
+          <button class="control-button" type="submit">Save shortcut</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.addEventListener('beforeunload', function (e) {
+      e.preventDefault();
+      e.returnValue = ''; // Required for Chrome and older browsers
+    });
+    (() => {
+      "use strict";
+
+      // App constants and locally persisted state.
+      const DEFAULT_WALLPAPER = "https://wallpapercave.com/wp/wp2038196.jpg";
+      const CHATROOMS_URL = "https://cdn.jsdelivr.net/gh/cherriunblocked/svg@latest/index.svg#/chat";
+      const PRESENTATION_URL = "https://docs.google.com/presentation/d/e/2PACX-1vQsMPCfBPGQ8G6xCDVz2CLBaSPVqk5-ePFVFGg0L9pN63eiLNNohDlYSABdfNUZ4UEcJbvQt8b8IAmc/pubembed";
+      const PINWHEEL_IMAGE = "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Google_Photos_icon_%282013%E2%80%932015%29.svg/960px-Google_Photos_icon_%282013%E2%80%932015%29.svg.png";
+      const KEYS = {
+        bookmarks: "klar.bookmarks.v1",
+        shortcuts: "klar.shortcuts.v1",
+        lastQuote: "klar.lastQuote.v1"
+      };
+      const DEFAULT_SHORTCUTS = [
+        { label: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { label: "YouTube", url: "https://www.youtube.com/" },
+        { label: "Reddit", url: "https://www.reddit.com/" },
+        { label: "GitHub", url: "https://github.com/" },
+        { label: "DuckDuckGo", url: "https://duckduckgo.com/" },
+        { label: "Qwant", url: "https://www.qwant.com/" },
+        { label: "MDN", url: "https://developer.mozilla.org/" },
+        { label: "BBC", url: "https://www.bbc.com/" },
+        { label: "Internet Archive", url: "https://archive.org/" },
+        { label: "Wikimedia", url: "https://commons.wikimedia.org/" }
+      ];
+      const QUOTES = [
+        "Great things are done by a series of small things brought together. — Vincent van Gogh",
+        "The secret of getting ahead is getting started. — Mark Twain",
+        "It always seems impossible until it’s done. — Nelson Mandela",
+        "Simplicity boils down to two steps: identify the essential, eliminate the rest. — Leo Babauta",
+        "The future depends on what you do today. — Mahatma Gandhi",
+        "In the middle of difficulty lies opportunity. — Albert Einstein",
+        "A journey of a thousand miles begins with a single step. — Lao Tzu",
+        "Nothing will work unless you do. — Maya Angelou"
+      ];
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const tabsEl = $("#tabs");
+      const addressBar = $("#addressBar");
+      const bookmarkToggle = $("#bookmarkToggle");
+      const pageHost = $("#pageHost");
+      const bookmarkList = $("#bookmarkList");
+      const toast = $("#toast");
+      let tabs = [{ id: makeId(), url: "klar://newtab", title: "New Tab" }];
+      let activeTabId = tabs[0].id;
+      let shortcuts = loadJSON(KEYS.shortcuts, DEFAULT_SHORTCUTS);
+      let bookmarks = loadJSON(KEYS.bookmarks, []);
+      let toastTimer = 0;
+      let frameTimer = 0;
+      let renderToken = 0;
+
+      function makeId() {
+        return (globalThis.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + Math.random().toString(36).slice(2);
+      }
+      function loadJSON(key, fallback) {
+        try {
+          const value = JSON.parse(localStorage.getItem(key));
+          return value === null ? structuredCloneSafe(fallback) : value;
+        } catch { return structuredCloneSafe(fallback); }
+      }
+      function structuredCloneSafe(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+      function saveJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); }
+        catch { showToast("Could not save this setting in local storage."); }
+      }
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+      }
+      function activeTab() { return tabs.find(tab => tab.id === activeTabId) || tabs[0]; }
+      function tabTitle(url) {
+        const labels = {
+          "klar://newtab": "New Tab",
+          "klar://settings": "Settings",
+          "klar://extensions": "Extensions",
+          "klar://links": "Presentation",
+          "klar://chatrooms": "Chatrooms"
+        };
+        if (labels[url]) return labels[url];
+        try { return new URL(url).hostname.replace(/^www\./, "") || url; }
+        catch { return url; }
+      }
+      function updateTab(tab, url) {
+        tab.url = url;
+        tab.title = tabTitle(url);
+        if (tab.id === activeTabId) {
+          addressBar.value = url;
+          updateBookmarkButton();
+        }
+        renderTabs();
+      }
+
+      // Validate and normalize URLs; plain search text is sent to Qwant.
+      function normalizeUrl(raw) {
+        const value = String(raw || "").trim();
+        if (!value) return null;
+        if (/^klar:\/\/(newtab|settings|extensions|links|chatrooms)\/?$/i.test(value)) {
+          const route = value.toLowerCase().replace(/\/$/, "");
+          return route;
+        }
+        if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+          try {
+            const parsed = new URL(value);
+            if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
+            return null;
+          } catch { return null; }
+        }
+        const looksLikeUrl = /^(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([/?#].*)?$/i.test(value);
+        if (looksLikeUrl) {
+          try { return new URL("https://" + value).href; }
+          catch { return null; }
+        }
+        return "https://www.qwant.com/?q=" + encodeURIComponent(value);
+      }
+      function navigate(raw) {
+        const destination = normalizeUrl(raw);
+        if (!destination) {
+          showToast("Enter a valid web address or search phrase.");
+          return;
+        }
+        updateTab(activeTab(), destination);
+        renderPage();
+      }
+      function navigateNewTab(url = "klar://newtab") {
+        const tab = { id: makeId(), url, title: tabTitle(url) };
+        tabs.push(tab);
+        activeTabId = tab.id;
+        renderTabs();
+        renderPage();
+      }
+
+      // Tab bar and address bar events.
+      function renderTabs() {
+        tabsEl.replaceChildren();
+        tabs.forEach(tab => {
+          const button = document.createElement("div");
+          button.className = "tab" + (tab.id === activeTabId ? " active" : "");
+          button.setAttribute("role", "tab");
+          button.setAttribute("aria-selected", tab.id === activeTabId ? "true" : "false");
+          button.setAttribute("tabindex", tab.id === activeTabId ? "0" : "-1");
+          button.title = tab.title;
+          const label = document.createElement("span");
+          label.className = "tab-title";
+          label.textContent = tab.title;
+          button.append(label);
+          const close = document.createElement("button");
+          close.className = "tab-close";
+          close.type = "button";
+          close.textContent = "×";
+          close.setAttribute("aria-label", "Close " + tab.title);
+          close.disabled = tabs.length === 1;
+          close.addEventListener("click", event => {
+            event.stopPropagation();
+            closeTab(tab.id);
+          });
+          button.append(close);
+          button.addEventListener("click", () => {
+            activeTabId = tab.id;
+            addressBar.value = tab.url;
+            renderTabs();
+            renderPage();
+          });
+          button.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              button.click();
+            }
+          });
+          tabsEl.append(button);
+        });
+      }
+      function closeTab(id) {
+        if (tabs.length <= 1) return;
+        const index = tabs.findIndex(tab => tab.id === id);
+        if (index < 0) return;
+        tabs.splice(index, 1);
+        if (activeTabId === id) {
+          activeTabId = tabs[Math.max(0, index - 1)].id;
+          addressBar.value = activeTab().url;
+          renderPage();
+        }
+        renderTabs();
+      }
+      $("#newTabButton").addEventListener("click", () => navigateNewTab());
+      addressBar.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          navigate(addressBar.value);
+          addressBar.blur();
+        }
+        if (event.key === "Escape") {
+          addressBar.value = activeTab().url;
+          addressBar.blur();
+        }
+      });
+
+      // Bookmark persistence, sidebar icons, and the address-bar star.
+      function isBookmarked(url) { return bookmarks.some(item => item.url === url); }
+      function updateBookmarkButton() {
+        const saved = isBookmarked(activeTab().url);
+        bookmarkToggle.textContent = saved ? "★" : "☆";
+        bookmarkToggle.classList.toggle("bookmarked", saved);
+        bookmarkToggle.setAttribute("aria-label", saved ? "Remove bookmark" : "Bookmark this page");
+        bookmarkToggle.title = saved ? "Remove bookmark" : "Bookmark this page";
+      }
+      bookmarkToggle.addEventListener("click", () => {
+        const tab = activeTab();
+        if (isBookmarked(tab.url)) {
+          bookmarks = bookmarks.filter(item => item.url !== tab.url);
+          showToast("Bookmark removed.");
+        } else {
+          bookmarks.push({ url: tab.url, title: tab.title });
+          showToast("Bookmark saved.");
+        }
+        saveJSON(KEYS.bookmarks, bookmarks);
+        renderBookmarks();
+        updateBookmarkButton();
+        if (tab.url === "klar://settings") renderPage();
+      });
+      function faviconUrl(url) {
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(parsed.hostname) + "&sz=64";
+          }
+        } catch {}
+        return "";
+      }
+      function renderBookmarks() {
+        bookmarkList.replaceChildren();
+        bookmarks.forEach((item, index) => {
+          const button = document.createElement("button");
+          button.className = "bookmark-button";
+          button.type = "button";
+          button.title = item.title || item.url;
+          button.setAttribute("aria-label", "Open bookmark: " + (item.title || item.url));
+          const iconUrl = faviconUrl(item.url);
+          if (iconUrl) {
+            const image = document.createElement("img");
+            image.src = iconUrl;
+            image.alt = "";
+            image.loading = "lazy";
+            image.addEventListener("error", () => {
+              image.remove();
+              button.textContent = "🔖";
+            }, { once: true });
+            button.append(image);
+          } else {
+            button.textContent = "🔖";
+          }
+          button.addEventListener("click", () => navigate(item.url));
+          button.dataset.index = String(index);
+          bookmarkList.append(button);
+        });
+      }
+
+      // Live 24-hour clock in the sidebar.
+      function updateClock() {
+        $("#clock").textContent = new Intl.DateTimeFormat(undefined, {
+          hour: "2-digit", minute: "2-digit", hour12: false
+        }).format(new Date());
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Wallpaper persistence uses IndexedDB so larger local images don't fill localStorage.
+      const wallpaperRequest = indexedDB.open("klar-local-assets", 1);
+      wallpaperRequest.onupgradeneeded = () => {
+        const db = wallpaperRequest.result;
+        if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets");
+      };
+      wallpaperRequest.onsuccess = () => {
+        const db = wallpaperRequest.result;
+        const transaction = db.transaction("assets", "readonly");
+        const request = transaction.objectStore("assets").get("wallpaper");
+        request.onsuccess = () => {
+          if (request.result) document.documentElement.style.setProperty("--wallpaper", `url("${request.result}")`);
+        };
+      };
+      wallpaperRequest.onerror = () => {};
+      function saveWallpaper(dataUrl) {
+        const request = indexedDB.open("klar-local-assets", 1);
+        request.onsuccess = () => {
+          const db = request.result;
+          const transaction = db.transaction("assets", "readwrite");
+          transaction.objectStore("assets").put(dataUrl, "wallpaper");
+          transaction.oncomplete = () => {
+            document.documentElement.style.setProperty("--wallpaper", `url("${dataUrl}")`);
+            showToast("Wallpaper saved on this device.");
+          };
+          transaction.onerror = () => showToast("Could not save this wallpaper.");
+        };
+        request.onerror = () => showToast("Local wallpaper storage is unavailable.");
+      }
+      function restoreWallpaper() {
+        const request = indexedDB.open("klar-local-assets", 1);
+        request.onsuccess = () => {
+          const db = request.result;
+          const transaction = db.transaction("assets", "readwrite");
+          transaction.objectStore("assets").delete("wallpaper");
+          transaction.oncomplete = () => {
+            document.documentElement.style.setProperty("--wallpaper", `url("${DEFAULT_WALLPAPER}")`);
+            showToast("Default wallpaper restored.");
+          };
+        };
+      }
+
+      // Page rendering: internal routes stay in Klar; ordinary pages use an iframe.
+      function clearPage() {
+        clearTimeout(frameTimer);
+        pageHost.replaceChildren();
+      }
+      function renderPage() {
+        const token = ++renderToken;
+        clearPage();
+        const tab = activeTab();
+        addressBar.value = tab.url;
+        updateBookmarkButton();
+
+        switch (tab.url) {
+          case "klar://newtab": renderNewTab(); return;
+          case "klar://settings": renderSettings(); return;
+          case "klar://extensions": renderExtensions(); return;
+          case "klar://links": renderPresentation(token); return;
+          case "klar://chatrooms": renderFrame(CHATROOMS_URL, token, "Chatrooms"); return;
+          default: renderFrame(tab.url, token, "Web page");
+        }
+      }
+      function renderFrame(url, token, title) {
+        const frame = document.createElement("iframe");
+        frame.className = "browser-frame";
+        frame.title = title;
+        frame.referrerPolicy = "no-referrer";
+        frame.src = url;
+        pageHost.append(frame);
+
+        const status = document.createElement("div");
+        status.className = "frame-status";
+        const note = document.createElement("span");
+        note.textContent = "Some sites block iframe display. If this page stays blank, open it separately.";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "Open in new tab ↗";
+        open.setAttribute("aria-label", "Open this address in a separate browser tab");
+        open.addEventListener("click", () => window.open(url, "_blank", "noopener,noreferrer"));
+        status.append(note, open);
+        pageHost.append(status);
+
+        const overlay = document.createElement("div");
+        overlay.className = "loading-overlay";
+        overlay.innerHTML = '<div class="loading-card glass"><div class="spinner" aria-hidden="true"></div><strong>Loading page…</strong><p>If the site blocks embedding, use “Open in new tab” below.</p></div>';
+        pageHost.append(overlay);
+        frame.addEventListener("load", () => {
+          if (token === renderToken) {
+            overlay.remove();
+            clearTimeout(frameTimer);
+          }
+        });
+        frame.addEventListener("error", () => {
+          if (token === renderToken) {
+            overlay.innerHTML = "";
+            const card = document.createElement("div");
+            card.className = "loading-card glass";
+            const heading = document.createElement("strong");
+            heading.textContent = "This page couldn't be embedded.";
+            const paragraph = document.createElement("p");
+            paragraph.textContent = "The website may block iframe display. Open it in a separate tab instead.";
+            const button = document.createElement("button");
+            button.className = "control-button";
+            button.type = "button";
+            button.textContent = "Open in new tab";
+            button.addEventListener("click", () => window.open(url, "_blank", "noopener,noreferrer"));
+            card.append(heading, paragraph, button);
+            overlay.append(card);
+          }
+        });
+        frameTimer = setTimeout(() => {
+          if (token === renderToken && overlay.isConnected) {
+            overlay.innerHTML = "";
+            const card = document.createElement("div");
+            card.className = "loading-card glass";
+            const heading = document.createElement("strong");
+            heading.textContent = "The page may not allow embedding.";
+            const paragraph = document.createElement("p");
+            paragraph.textContent = "Klar can't bypass a site's framing restrictions. Try opening the address in a separate tab.";
+            const button = document.createElement("button");
+            button.className = "control-button";
+            button.type = "button";
+            button.textContent = "Open in new tab";
+            button.addEventListener("click", () => window.open(url, "_blank", "noopener,noreferrer"));
+            card.append(heading, paragraph, button);
+            overlay.append(card);
+          }
+        }, 16000);
+      }
+
+      function pickQuote() {
+        const previous = localStorage.getItem(KEYS.lastQuote);
+        let choices = QUOTES.filter(quote => quote !== previous);
+        if (!choices.length) choices = QUOTES;
+        const quote = choices[Math.floor(Math.random() * choices.length)];
+        try { localStorage.setItem(KEYS.lastQuote, quote); } catch {}
+        return quote;
+      }
+      function renderNewTab() {
+        const page = document.createElement("section");
+        page.className = "newtab-page";
+        page.setAttribute("aria-label", "New tab page");
+
+        const actions = document.createElement("div");
+        actions.className = "newtab-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "round-action";
+        edit.textContent = "✏";
+        edit.title = "Edit shortcuts";
+        edit.setAttribute("aria-label", "Edit shortcuts");
+        edit.addEventListener("click", openShortcutDialog);
+        const flower = document.createElement("button");
+        flower.type = "button";
+        flower.className = "round-action";
+        flower.textContent = "☘";
+        flower.title = "Open custom page";
+        flower.setAttribute("aria-label", "Open custom page");
+        flower.addEventListener("click", () => navigate("https://ferndc.s3.amazonaws.com/index.html"));
+        actions.append(edit, flower);
+
+        const search = document.createElement("form");
+        search.className = "newtab-search";
+        search.setAttribute("role", "search");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Search Qwant or enter an address";
+        input.setAttribute("aria-label", "Search or enter an address");
+        input.autocomplete = "off";
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.textContent = "⌕";
+        submit.setAttribute("aria-label", "Search");
+        search.append(input, submit);
+        search.addEventListener("submit", event => {
+          event.preventDefault();
+          if (input.value.trim()) navigate(input.value);
+        });
+
+        const grid = document.createElement("div");
+        grid.className = "shortcut-grid";
+        grid.setAttribute("aria-label", "Shortcuts");
+        shortcuts.forEach(item => {
+          const shortcut = document.createElement("button");
+          shortcut.type = "button";
+          shortcut.className = "shortcut";
+          shortcut.title = item.label + " — " + item.url;
+          const icon = document.createElement("span");
+          icon.className = "shortcut-icon";
+          const iconSource = faviconUrl(item.url);
+          if (iconSource) {
+            const image = document.createElement("img");
+            image.src = iconSource;
+            image.alt = "";
+            image.loading = "lazy";
+            image.addEventListener("error", () => { image.remove(); icon.textContent = "↗"; }, { once: true });
+            icon.append(image);
+          } else {
+            icon.textContent = "↗";
+          }
+          const label = document.createElement("span");
+          label.className = "shortcut-label";
+          label.textContent = item.label;
+          shortcut.append(icon, label);
+          shortcut.addEventListener("click", () => navigate(item.url));
+          grid.append(shortcut);
+        });
+
+        const quote = document.createElement("div");
+        quote.className = "quote";
+        quote.textContent = pickQuote();
+
+        const pinwheel = document.createElement("button");
+        pinwheel.type = "button";
+        pinwheel.className = "pinwheel";
+        pinwheel.title = "Open presentation";
+        pinwheel.setAttribute("aria-label", "Open presentation");
+        const pinwheelImage = document.createElement("img");
+        pinwheelImage.src = PINWHEEL_IMAGE;
+        pinwheelImage.alt = "";
+        pinwheelImage.addEventListener("error", () => { pinwheelImage.remove(); pinwheel.textContent = "✿"; }, { once: true });
+        pinwheel.append(pinwheelImage);
+        pinwheel.addEventListener("click", () => navigate("klar://links"));
+
+        page.append(actions, search, grid, quote, pinwheel);
+        pageHost.append(page);
+      }
+
+      // Shortcut editor uses DOM text nodes, never user-provided HTML.
+      const shortcutDialog = $("#shortcutDialog");
+      function openShortcutDialog() {
+        renderShortcutEditorList();
+        resetShortcutForm();
+        if (typeof shortcutDialog.showModal === "function") shortcutDialog.showModal();
+        else shortcutDialog.setAttribute("open", "");
+      }
+      function renderShortcutEditorList() {
+        const list = $("#shortcutEditorList");
+        list.replaceChildren();
+        if (!shortcuts.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-note";
+          empty.textContent = "No shortcuts yet. Add one below.";
+          list.append(empty);
+          return;
+        }
+        shortcuts.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "shortcut-edit-row";
+          const text = document.createElement("div");
+          text.className = "row-text";
+          const name = document.createElement("strong");
+          name.textContent = item.label;
+          const url = document.createElement("span");
+          url.textContent = item.url;
+          text.append(name, url);
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.textContent = "Edit";
+          editButton.addEventListener("click", () => {
+            $("#editingShortcutIndex").value = String(index);
+            $("#shortcutLabel").value = item.label;
+            $("#shortcutUrl").value = item.url;
+            $("#shortcutLabel").focus();
+          });
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.textContent = "Delete";
+          deleteButton.setAttribute("aria-label", "Delete shortcut " + item.label);
+          deleteButton.addEventListener("click", () => {
+            shortcuts.splice(index, 1);
+            saveJSON(KEYS.shortcuts, shortcuts);
+            renderShortcutEditorList();
+            if (activeTab().url === "klar://newtab") renderPage();
+          });
+          row.append(text, editButton, deleteButton);
+          list.append(row);
+        });
+      }
+      function resetShortcutForm() {
+        $("#shortcutForm").reset();
+        $("#editingShortcutIndex").value = "";
+      }
+      $("#shortcutForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const label = $("#shortcutLabel").value.trim();
+        const normalized = normalizeUrl($("#shortcutUrl").value);
+        if (!label || !normalized || !/^https?:\/\//i.test(normalized)) {
+          showToast("Enter a name and a valid web URL for the shortcut.");
+          return;
+        }
+        const index = $("#editingShortcutIndex").value;
+        const item = { label, url: normalized };
+        if (index === "") shortcuts.push(item);
+        else shortcuts[Number(index)] = item;
+        saveJSON(KEYS.shortcuts, shortcuts);
+        renderShortcutEditorList();
+        resetShortcutForm();
+        if (activeTab().url === "klar://newtab") renderPage();
+        showToast("Shortcut saved.");
+      });
+      $("#closeDialog").addEventListener("click", () => shortcutDialog.close());
+      $("#cancelShortcutEdit").addEventListener("click", resetShortcutForm);
+      shortcutDialog.addEventListener("click", event => {
+        if (event.target === shortcutDialog) shortcutDialog.close();
+      });
+
+      // Settings page: wallpaper, bookmark management, and confirmed reset.
+      function renderSettings() {
+        const page = document.createElement("section");
+        page.className = "internal-page";
+        const panel = document.createElement("div");
+        panel.className = "panel";
+        const heading = document.createElement("h1");
+        heading.textContent = "Settings";
+        const intro = document.createElement("p");
+        intro.className = "intro";
+        intro.textContent = "Make Klar feel like yours.";
+        panel.append(heading, intro);
+
+        const wallpaperSection = document.createElement("section");
+        wallpaperSection.className = "setting-section";
+        wallpaperSection.innerHTML = "<h2>Wallpaper</h2><p>Choose an image from your device or restore the default. Uploaded images are kept in this browser's IndexedDB storage, which is more suitable for larger files than localStorage.</p>";
+        const controls = document.createElement("div");
+        controls.className = "control-row";
+        const label = document.createElement("label");
+        label.className = "file-label";
+        label.textContent = "Choose image";
+        const file = document.createElement("input");
+        file.type = "file";
+        file.accept = "image/*";
+        file.setAttribute("aria-label", "Choose wallpaper image");
+        file.addEventListener("change", () => {
+          const chosen = file.files && file.files[0];
+          if (!chosen) return;
+          if (!chosen.type.startsWith("image/")) {
+            showToast("Choose an image file.");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") saveWallpaper(reader.result);
+          };
+          reader.onerror = () => showToast("The selected image couldn't be read.");
+          reader.readAsDataURL(chosen);
+        });
+        label.append(file);
+        const restore = document.createElement("button");
+        restore.type = "button";
+        restore.className = "control-button";
+        restore.textContent = "Restore default";
+        restore.addEventListener("click", restoreWallpaper);
+        controls.append(label, restore);
+        wallpaperSection.append(controls);
+
+        const bookmarkSection = document.createElement("section");
+        bookmarkSection.className = "setting-section";
+        const bookmarkHeading = document.createElement("h2");
+        bookmarkHeading.textContent = "Bookmarks";
+        const bookmarkDescription = document.createElement("p");
+        bookmarkDescription.textContent = "Remove bookmarks you no longer need.";
+        const manageList = document.createElement("div");
+        manageList.className = "bookmark-manage-list";
+        if (!bookmarks.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-note";
+          empty.textContent = "You haven't saved any bookmarks yet.";
+          manageList.append(empty);
+        } else {
+          bookmarks.forEach((item, index) => {
+            const row = document.createElement("div");
+            row.className = "manage-bookmark";
+            const info = document.createElement("div");
+            info.className = "bookmark-name";
+            const name = document.createElement("strong");
+            name.textContent = item.title || item.url;
+            const url = document.createElement("small");
+            url.textContent = item.url;
+            info.append(name, url);
+            const remove = document.createElement("button");
+            remove.className = "remove-bookmark";
+            remove.type = "button";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+              bookmarks.splice(index, 1);
+              saveJSON(KEYS.bookmarks, bookmarks);
+              renderBookmarks();
+              renderPage();
+              showToast("Bookmark removed.");
+            });
+            row.append(info, remove);
+            manageList.append(row);
+          });
+        }
+        bookmarkSection.append(bookmarkHeading, bookmarkDescription, manageList);
+
+        const resetSection = document.createElement("section");
+        resetSection.className = "setting-section";
+        const resetHeading = document.createElement("h2");
+        resetHeading.textContent = "Reset Klar";
+        const resetText = document.createElement("p");
+        resetText.textContent = "Clear saved bookmarks, shortcuts, and custom wallpaper, and restore Klar's defaults.";
+        const resetButton = document.createElement("button");
+        resetButton.type = "button";
+        resetButton.className = "control-button danger";
+        resetButton.textContent = "Reset saved data";
+        resetButton.addEventListener("click", async () => {
+          if (!window.confirm("Reset Klar's saved bookmarks, shortcuts, and wallpaper? This cannot be undone.")) return;
+          localStorage.removeItem(KEYS.bookmarks);
+          localStorage.removeItem(KEYS.shortcuts);
+          localStorage.removeItem(KEYS.lastQuote);
+          bookmarks = [];
+          shortcuts = structuredCloneSafe(DEFAULT_SHORTCUTS);
+          const request = indexedDB.open("klar-local-assets", 1);
+          request.onsuccess = () => {
+            const db = request.result;
+            const transaction = db.transaction("assets", "readwrite");
+            transaction.objectStore("assets").clear();
+            transaction.oncomplete = () => {
+              document.documentElement.style.setProperty("--wallpaper", `url("${DEFAULT_WALLPAPER}")`);
+              renderBookmarks();
+              renderPage();
+              showToast("Klar's saved data was reset.");
+            };
+          };
+          request.onerror = () => {
+            renderBookmarks();
+            renderPage();
+            showToast("Saved settings reset; wallpaper storage could not be cleared.");
+          };
+        });
+        resetSection.append(resetHeading, resetText, resetButton);
+        panel.append(wallpaperSection, bookmarkSection, resetSection);
+        page.append(panel);
+        pageHost.append(page);
+      }
+
+      function renderExtensions() {
+        const page = document.createElement("section");
+        page.className = "internal-page";
+        const message = document.createElement("div");
+        message.className = "extensions-message";
+        message.textContent = "You haven't installed any extensions yet.";
+        page.append(message);
+        pageHost.append(page);
+      }
+
+      function renderPresentation(token) {
+        const page = document.createElement("section");
+        page.className = "internal-page";
+        const panel = document.createElement("div");
+        panel.className = "panel";
+        const heading = document.createElement("h1");
+        heading.textContent = "Presentation";
+        const intro = document.createElement("p");
+        intro.className = "intro";
+        intro.textContent = "Embedded presentation";
+        const actions = document.createElement("div");
+        actions.className = "presentation-actions";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "control-button";
+        open.textContent = "Open presentation in new tab ↗";
+        open.addEventListener("click", () => window.open(PRESENTATION_URL, "_blank", "noopener,noreferrer"));
+        actions.append(open);
+        const frame = document.createElement("iframe");
+        frame.className = "presentation-frame";
+        frame.title = "Klar presentation";
+        frame.referrerPolicy = "no-referrer";
+        frame.src = PRESENTATION_URL;
+        panel.append(heading, intro, actions, frame);
+        page.append(panel);
+        pageHost.append(page);
+        frame.addEventListener("error", () => {
+          if (token === renderToken) showToast("The presentation couldn't be embedded. Use the open-in-new-tab button.");
+        });
+        frameTimer = setTimeout(() => {
+          if (token === renderToken && frame.isConnected) {
+            showToast("If the presentation is blank, it may not allow embedding. Use the open-in-new-tab button.");
+          }
+        }, 16000);
+      }
+
+      // Sidebar routes: extensions opens in a fresh tab; other buttons navigate in the active tab.
+      $("#extensionsButton").addEventListener("click", () => navigateNewTab("klar://extensions"));
+      $("#chatroomsButton").addEventListener("click", () => navigate("klar://chatrooms"));
+      $("#settingsButton").addEventListener("click", () => navigate("klar://settings"));
+
+      renderTabs();
+      renderBookmarks();
+      addressBar.value = activeTab().url;
+      renderPage();
+    })();
+  </script>
+</body>
+</html>
