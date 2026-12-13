@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18202b">
+  <title>New Tab — Klar</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <section class="newtab-page" aria-label="New tab page">
+    <div class="newtab-actions">
+      <button class="round-action" id="editShortcuts" type="button" title="Edit shortcuts" aria-label="Edit shortcuts">✏</button>
+      <button class="round-action" id="customPage" type="button" title="Open custom page" aria-label="Open custom page">☘</button>
+    </div>
+
+    <form class="newtab-search" id="newtabSearch" role="search">
+      <input id="newtabSearchInput" type="text" placeholder="Search Qwant or enter an address" aria-label="Search or enter an address" autocomplete="off">
+      <button type="submit" aria-label="Search">⌕</button>
+    </form>
+
+    <div class="shortcut-grid" id="shortcutGrid" aria-label="Shortcuts"></div>
+    <div class="quote" id="dailyQuote"></div>
+
+    <button class="pinwheel" id="presentationButton" type="button" title="Open presentation" aria-label="Open presentation">
+      <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Google_Photos_icon_%282013%E2%80%932015%29.svg/960px-Google_Photos_icon_%282013%E2%80%932015%29.svg.png" alt="">
+    </button>
+  </section>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SHORTCUTS_KEY = "klar.shortcuts.v1";
+      const LAST_QUOTE_KEY = "klar.lastQuote.v1";
+      const DEFAULT_SHORTCUTS = [
+        { label: "Wikipedia", url: "https://www.wikipedia.org/" },
+        { label: "YouTube", url: "https://www.youtube.com/" },
+        { label: "Reddit", url: "https://www.reddit.com/" },
+        { label: "GitHub", url: "https://github.com/" },
+        { label: "DuckDuckGo", url: "https://duckduckgo.com/" },
+        { label: "Qwant", url: "https://www.qwant.com/" },
+        { label: "MDN", url: "https://developer.mozilla.org/" },
+        { label: "BBC", url: "https://www.bbc.com/" },
+        { label: "Internet Archive", url: "https://archive.org/" },
+        { label: "Wikimedia", url: "https://commons.wikimedia.org/" }
+      ];
+      const QUOTES = [
+        "Great things are done by a series of small things brought together. — Vincent van Gogh",
+        "The secret of getting ahead is getting started. — Mark Twain",
+        "It always seems impossible until it’s done. — Nelson Mandela",
+        "Simplicity boils down to two steps: identify the essential, eliminate the rest. — Leo Babauta",
+        "The future depends on what you do today. — Mahatma Gandhi",
+        "In the middle of difficulty lies opportunity. — Albert Einstein",
+        "A journey of a thousand miles begins with a single step. — Lao Tzu",
+        "Nothing will work unless you do. — Maya Angelou"
+      ];
+
+      const grid = document.querySelector("#shortcutGrid");
+      const quoteElement = document.querySelector("#dailyQuote");
+
+      function sendToBrowser(type, value) {
+        window.parent.postMessage(
+          { source: "klar-newtab", type, value },
+          window.location.origin
+        );
+      }
+
+      function readShortcuts() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(SHORTCUTS_KEY));
+          return Array.isArray(saved) ? saved : DEFAULT_SHORTCUTS;
+        } catch {
+          return DEFAULT_SHORTCUTS;
+        }
+      }
+
+      function faviconUrl(url) {
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return "https://www.google.com/s2/favicons?domain=" +
+              encodeURIComponent(parsed.hostname) + "&sz=64";
+          }
+        } catch {}
+        return "";
+      }
+
+      function renderShortcuts() {
+        grid.replaceChildren();
+        readShortcuts().forEach(item => {
+          if (!item || typeof item.label !== "string" || typeof item.url !== "string") return;
+
+          const shortcut = document.createElement("button");
+          shortcut.type = "button";
+          shortcut.className = "shortcut";
+          shortcut.title = item.label + " — " + item.url;
+
+          const icon = document.createElement("span");
+          icon.className = "shortcut-icon";
+          const source = faviconUrl(item.url);
+          if (source) {
+            const image = document.createElement("img");
+            image.src = source;
+            image.alt = "";
+            image.loading = "lazy";
+            image.addEventListener("error", () => {
+              image.remove();
+              icon.textContent = "↗";
+            }, { once: true });
+            icon.append(image);
+          } else {
+            icon.textContent = "↗";
+          }
+
+          const label = document.createElement("span");
+          label.className = "shortcut-label";
+          label.textContent = item.label;
+          shortcut.append(icon, label);
+          shortcut.addEventListener("click", () => sendToBrowser("navigate", item.url));
+          grid.append(shortcut);
+        });
+      }
+
+      function pickQuote() {
+        let previous = "";
+        try { previous = localStorage.getItem(LAST_QUOTE_KEY) || ""; } catch {}
+        let choices = QUOTES.filter(item => item !== previous);
+        if (!choices.length) choices = QUOTES;
+        const quote = choices[Math.floor(Math.random() * choices.length)];
+        try { localStorage.setItem(LAST_QUOTE_KEY, quote); } catch {}
+        return quote;
+      }
+
+      function loadWallpaper() {
+        try {
+          const request = indexedDB.open("klar-local-assets", 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains("assets")) {
+              request.result.createObjectStore("assets");
+            }
+          };
+          request.onsuccess = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains("assets")) {
+              db.close();
+              return;
+            }
+            const transaction = db.transaction("assets", "readonly");
+            const wallpaper = transaction.objectStore("assets").get("wallpaper");
+            wallpaper.onsuccess = () => {
+              if (typeof wallpaper.result === "string" && wallpaper.result) {
+                const safeUrl = wallpaper.result.replace(/["\\\n\r]/g, character => "\\" + character);
+                document.documentElement.style.setProperty("--wallpaper", 'url("' + safeUrl + '")');
+              } else {
+                document.documentElement.style.removeProperty("--wallpaper");
+              }
+            };
+            transaction.oncomplete = () => db.close();
+          };
+        } catch {}
+      }
+
+      document.querySelector("#newtabSearch").addEventListener("submit", event => {
+        event.preventDefault();
+        const value = document.querySelector("#newtabSearchInput").value.trim();
+        if (value) sendToBrowser("navigate", value);
+      });
+      document.querySelector("#editShortcuts").addEventListener("click", () => sendToBrowser("open-shortcuts"));
+      document.querySelector("#customPage").addEventListener("click", () => {
+        sendToBrowser("navigate", "https://ferndc.s3.amazonaws.com/index.html");
+      });
+      document.querySelector("#presentationButton").addEventListener("click", () => {
+        sendToBrowser("navigate", "klar://links");
+      });
+
+      window.addEventListener("storage", event => {
+        if (event.key === SHORTCUTS_KEY) renderShortcuts();
+      });
+      window.addEventListener("message", event => {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        if (event.data?.source !== "klar-parent") return;
+        if (event.data.type === "refresh-shortcuts") renderShortcuts();
+        if (event.data.type === "refresh-wallpaper") loadWallpaper();
+      });
+
+      renderShortcuts();
+      quoteElement.textContent = pickQuote();
+      loadWallpaper();
+    })();
+  </script>
+</body>
+</html>
