@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18202b">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <title>Klar</title>
+</head>
+<body>
+  <div class="app">
+    <header class="top-chrome">
+      <div class="tab-row">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Browser tabs"></div>
+        <button class="new-tab-button" id="newTabButton" type="button" aria-label="Open new tab" title="New tab">+</button>
+      </div>
+      <div class="address-row">
+        <div class="address-wrap">
+          <input id="addressBar" type="text" aria-label="Address or search" autocomplete="off" spellcheck="false" placeholder="Search or enter address">
+          <button class="star-button" id="bookmarkToggle" type="button" aria-label="Bookmark this page" title="Bookmark this page">☆</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar glass" aria-label="Sidebar">
+        <div class="clock" id="clock" aria-label="Current time">--:--</div>
+        <div class="bookmark-list" id="bookmarkList" aria-label="Bookmarks"></div>
+        <div class="sidebar-bottom">
+          <button class="side-button" id="extensionsButton" type="button" aria-label="Extensions" title="Extensions">🧩</button>
+          <button class="side-button" id="chatroomsButton" type="button" aria-label="Chatrooms" title="klar://chatrooms">💬</button>
+          <button class="side-button" id="settingsButton" type="button" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+      </aside>
+
+      <main class="main-view" id="mainView" aria-label="Browsing area">
+        <div class="page-host" id="pageHost"></div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <div class="dialog-inner" id="settingsContent"></div>
+  </dialog>
+
+  <dialog id="extensionsDialog" class="extensions-dialog" aria-labelledby="extensionsTitle">
+    <div class="dialog-inner" id="extensionsContent"></div>
+  </dialog>
+
+  <dialog id="shortcutDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="dialogTitle">Edit shortcuts</h2>
+        <button class="icon-button" id="closeDialog" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="shortcut-editor-list" id="shortcutEditorList"></div>
+      <form class="shortcut-form" id="shortcutForm">
+        <input id="editingShortcutIndex" type="hidden" value="">
+        <label for="shortcutLabel">Shortcut name</label>
+        <input id="shortcutLabel" maxlength="50" required placeholder="For example, Wikipedia">
+        <label for="shortcutUrl">Destination URL</label>
+        <input id="shortcutUrl" required placeholder="example.com">
+        <div class="dialog-actions">
+          <button class="control-button" id="cancelShortcutEdit" type="button">Clear form</button>
+          <button class="control-button" type="submit">Save shortcut</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/scripts.js" defer></script>
+</body>
+</html>
