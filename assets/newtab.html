@@ -164,7 +164,11 @@
       document.querySelector("#newtabSearch").addEventListener("submit", event => {
         event.preventDefault();
         const value = document.querySelector("#newtabSearchInput").value.trim();
-        if (value) sendToBrowser("navigate", value);
+        if (!value) return;
+
+        const resultsUrl = new URL("search.html", window.location.href);
+        resultsUrl.searchParams.set("q", value);
+        sendToBrowser("navigate", resultsUrl.href);
       });
       document.querySelector("#editShortcuts").addEventListener("click", () => sendToBrowser("open-shortcuts"));
       document.querySelector("#customPage").addEventListener("click", () => {
