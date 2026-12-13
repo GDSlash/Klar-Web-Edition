@@ -3,9 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18202b">
   <title>Klar Search</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- Placeholder: Klar's custom search page will be implemented here later. -->
+  <main class="search-results-page">
+    <div class="search-shell">
+      <header class="search-header">
+        <button class="search-brand" id="searchHome" type="button" aria-label="Return to Klar home">
+          <span class="search-brand-mark" aria-hidden="true">⌕</span>
+          <span>Klar</span>
+        </button>
+        <form class="newtab-search" id="resultsSearch" role="search">
+          <input id="resultsSearchInput" type="search" name="q" placeholder="Search Klar" aria-label="Search Klar" autocomplete="off">
+          <button type="submit" aria-label="Search">⌕</button>
+        </form>
+      </header>
+
+      <div class="search-content">
+        <section class="search-main" aria-labelledby="resultsHeading">
+          <div class="search-eyebrow">
+            <span class="search-preview-pill"><span aria-hidden="true">✦</span> Preview mode</span>
+            <span>Search interface concept</span>
+          </div>
+          <h1 class="search-title" id="resultsHeading">Search results</h1>
+          <p class="search-subtitle" id="resultsSummary">A preview of how Klar Search results will be organized.</p>
+          <nav class="search-tabs" aria-label="Search categories">
+            <span class="search-tab active" aria-current="page">All</span>
+            <span class="search-tab">Images</span>
+            <span class="search-tab">Videos</span>
+            <span class="search-tab">News</span>
+            <span class="search-tab">Maps</span>
+          </nav>
+
+          <div class="search-result-list">
+            <article class="search-result-card">
+              <div class="search-result-source">
+                <span class="search-result-favicon">✧</span>
+                <div><div class="search-result-domain">example.com</div><div class="search-result-url">https://example.com/</div></div>
+              </div>
+              <h2 class="search-result-title">A result title will appear here</h2>
+              <p class="search-result-description">This is a sample result layout. When a search provider is connected, real page titles and descriptions will appear in this space.</p>
+              <div class="search-result-meta"><span class="search-result-tag">Web result</span><span class="search-result-tag">Sample content</span></div>
+            </article>
+            <article class="search-result-card">
+              <div class="search-result-source">
+                <span class="search-result-favicon">◇</span>
+                <div><div class="search-result-domain">another-example.test</div><div class="search-result-url">https://another-example.test/topic</div></div>
+              </div>
+              <h2 class="search-result-title">A second result preview</h2>
+              <p class="search-result-description">Klar will be able to present a short page summary here, keeping the source and destination easy to identify.</p>
+              <div class="search-result-meta"><span class="search-result-tag">Web result</span><span class="search-result-tag">Sample content</span></div>
+            </article>
+            <article class="search-result-card">
+              <div class="search-result-source">
+                <span class="search-result-favicon">◎</span>
+                <div><div class="search-result-domain">docs.example.org</div><div class="search-result-url">https://docs.example.org/guide</div></div>
+              </div>
+              <h2 class="search-result-title">More useful pages, neatly organized</h2>
+              <p class="search-result-description">The finished results page can add richer result types, quick answers, and filters without changing the overall layout.</p>
+              <div class="search-result-meta"><span class="search-result-tag">Web result</span><span class="search-result-tag">Sample content</span></div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="search-sidebar" aria-label="Search information">
+          <section class="search-side-card">
+            <h2 class="search-side-heading"><span>✦</span> Search preview</h2>
+            <p>This page is a visual prototype. It reads your query from the URL, but it does not fetch or display live search results yet.</p>
+          </section>
+          <section class="search-side-card">
+            <h2 class="search-side-heading"><span>⌘</span> Planned for Klar</h2>
+            <ul class="search-next-list">
+              <li><span>✓</span> Clean, readable result cards</li>
+              <li><span>✓</span> Query-aware page heading</li>
+              <li><span>○</span> Live web results</li>
+              <li><span>○</span> Working category filters</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+      <footer class="search-footer">Klar Search · An early interface preview</footer>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const query = new URLSearchParams(window.location.search).get("q") || "";
+      const input = document.querySelector("#resultsSearchInput");
+      const heading = document.querySelector("#resultsHeading");
+      const summary = document.querySelector("#resultsSummary");
+
+      input.value = query;
+      if (query.trim()) {
+        heading.textContent = 'Results for "' + query.trim() + '"';
+        summary.textContent = "A preview of the results page for this search. Live results are not connected yet.";
+        document.title = query.trim() + " — Klar Search";
+      } else {
+        heading.textContent = "What are you looking for?";
+        summary.textContent = "Enter a search above to preview how Klar will organize its results.";
+      }
+
+      function navigateWithinKlar(destination) {
+        if (window.parent !== window) {
+          window.parent.postMessage(
+            { source: "klar-search", type: "navigate", value: destination },
+            window.location.origin
+          );
+        } else {
+          window.location.href = destination;
+        }
+      }
+
+      document.querySelector("#searchHome").addEventListener("click", () => {
+        navigateWithinKlar(new URL("newtab.html", window.location.href).href);
+      });
+
+      document.querySelector("#resultsSearch").addEventListener("submit", event => {
+        event.preventDefault();
+        const value = input.value.trim();
+        if (!value) return;
+        const nextUrl = new URL("search.html", window.location.href);
+        nextUrl.searchParams.set("q", value);
+        navigateWithinKlar(nextUrl.href);
+      });
+    })();
+  </script>
 </body>
 </html>
