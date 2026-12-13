@@ -307,6 +307,7 @@
           transaction.objectStore("assets").put(dataUrl, "wallpaper");
           transaction.oncomplete = () => {
             document.documentElement.style.setProperty("--wallpaper", `url("${dataUrl}")`);
+            refreshNewTabWallpaper();
             showToast("Wallpaper saved on this device.");
           };
           transaction.onerror = () => showToast("Could not save this wallpaper.");
@@ -321,6 +322,7 @@
           transaction.objectStore("assets").delete("wallpaper");
           transaction.oncomplete = () => {
             document.documentElement.style.setProperty("--wallpaper", `url("${DEFAULT_WALLPAPER}")`);
+            refreshNewTabWallpaper();
             showToast("Default wallpaper restored.");
           };
         };
